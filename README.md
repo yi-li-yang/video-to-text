@@ -42,7 +42,7 @@ Measured on 2026-12-02 on a Windows computer with an RTX 4090:
 | YouTube, 15 minutes to 3.5 hours | captions | 2 to 13 seconds |
 | YouTube, eight videos of 13 to 29 minutes | audio, then speech-to-text | 41 to 101 seconds each |
 
-Speech-to-text reads the audio one stretch after another. faster-whisper's batched pipeline is about three times as fast, but in tests it left out 4% to 13% of the speech and cut off the end of a video, so the program does not use it.
+Speech-to-text reads the audio one stretch after another. faster-whisper's batched pipeline is about three times as fast, but in a test on eight videos it left out about a tenth of the speech of one, in stretches, and cut off the end of another, so the program does not use it.
 
 With an NVIDIA GPU the model is `large-v3-turbo`. Without one, the program uses the `small` model on the CPU, which is much slower and less accurate.
 

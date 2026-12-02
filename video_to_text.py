@@ -101,8 +101,8 @@ def speech(info):
         with yt_dlp.YoutubeDL(options) as ydl:
             ydl.download([info["webpage_url"]])
         model = WhisperModel(name, device="cuda" if gpu else "cpu", compute_type="float16" if gpu else "int8")
-        # One stretch after another. The batched pipeline is three times as fast, but it left out up to a
-        # tenth of the speech in tests, and it cut off the end of a video.
+        # One stretch after another. The batched pipeline is three times as fast, but in tests it left out
+        # stretches of speech, up to a tenth of one video, and cut off the end of another.
         segments, _ = model.transcribe(str(next(Path(folder).iterdir())), vad_filter=True)
         cues = [(segment.start, " ".join(segment.text.split())) for segment in segments if segment.text.strip()]
     return cues, f"speech-to-text on this computer ({name}); names and numbers may be wrong"

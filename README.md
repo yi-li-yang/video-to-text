@@ -29,6 +29,8 @@ I made it so that Claude can read a video I paste into a conversation and summar
 
 The words stay in the language of the video. A translated caption track is never used.
 
+A playlist link prints the list of its videos, one link to a line, and reads none of them: each video is read on its own.
+
 The output goes to standard output. The exit code is 0 when it worked. When it failed, the exit code is 1 and one line on standard error says why.
 
 ## Speed

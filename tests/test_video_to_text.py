@@ -68,3 +68,13 @@ def test_render_gives_details_source_and_paragraphs_by_the_minute():
         "Chapters: [00:00] Intro | [12:40] Suction test",
         "Description: Bought with my own money."]
     assert text.endswith("Words: human captions 'en'\n\n[00:00] a b\n\n[01:01] c")
+
+
+def test_json3_drops_style_tags():
+    data = {"events": [{"tStartMs": 0, "segs": [{"utf8": "<b>hello</b> <i>there</i>"}]}]}
+    assert v.parse_json3(data) == [(0.0, "hello there")]
+
+
+def test_a_playlist_is_listed_one_video_to_a_line():
+    info = {"title": "Money", "entries": [{"title": "Bonds", "duration": 2077, "url": "https://example.com/a"}]}
+    assert v.listing(info).splitlines()[-1] == "- 34:37 · Bonds · https://example.com/a"

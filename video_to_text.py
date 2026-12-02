@@ -25,11 +25,16 @@ QUIET = {"quiet": True, "no_warnings": True, "noplaylist": True, "color": "no_co
 READABLE = ("json3", "vtt", "srt")
 
 
+def clean(text):
+    """A caption's text without its inline timing and style tags."""
+    return " ".join(re.sub(r"<[^>]+>", "", text).split())
+
+
 def parse_json3(data):
     """YouTube json3 captions -> [(start_seconds, text)]."""
     cues = []
     for event in data.get("events", []):
-        text = " ".join("".join(seg.get("utf8", "") for seg in event.get("segs") or []).split())
+        text = clean("".join(seg.get("utf8", "") for seg in event.get("segs") or []))
         if text:
             cues.append((event.get("tStartMs", 0) / 1000, text))
     return cues
@@ -45,7 +50,7 @@ def parse_vtt(text):
             h, m, s, ms = (int(g or 0) for g in match.groups())
             start = h * 3600 + m * 60 + s + ms / 1000
         elif line and not line.isdigit() and not line.startswith(("WEBVTT", "Kind:", "Language:", "NOTE")):
-            line = " ".join(re.sub(r"<[^>]+>", "", line).split())  # drop inline timing and style tags
+            line = clean(line)
             if line and line != last:
                 cues.append((start, line))
                 last = line
@@ -130,6 +135,14 @@ def render(info, cues, note, window=60):
     return "\n".join(lines)
 
 
+def listing(info):
+    """A playlist as its videos, one to a line, because each video is read on its own."""
+    lines = [f"# {info.get('title', '')}", "A playlist. Run video-to-text on each video:", ""]
+    for entry in info.get("entries") or []:
+        lines.append(f"- {clock(entry.get('duration'))} · {entry.get('title', '')} · {entry.get('url')}")
+    return "\n".join(lines)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) != 2:
@@ -138,11 +151,15 @@ def main():
     try:
         # Some sites list their captions only when captions are asked for.
         with yt_dlp.YoutubeDL({**QUIET, "skip_download": True, "writesubtitles": True,
-                               "writeautomaticsub": True}) as ydl:
+                               "writeautomaticsub": True, "extract_flat": "in_playlist"}) as ydl:
             info = ydl.extract_info(url, download=False)
+            if info.get("_type") == "playlist":
+                return print(listing(info))
             cues, note = captions(ydl, info)
         if not cues:
             cues, note = speech(info)
+        if not cues:
+            raise ValueError("the video has no captions and no speech was found in its audio")
     except Exception as error:
         reason = (str(error).strip().splitlines() or [type(error).__name__])[0].removeprefix("ERROR: ")
         hint = " The same video is often on Bilibili too." if "douyin" in url.lower() else ""

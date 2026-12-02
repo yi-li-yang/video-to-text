@@ -164,7 +164,7 @@ def main():
             raise ValueError("the video has no captions and no speech was found in its audio")
     except Exception as error:
         reason = (str(error).strip().splitlines() or [type(error).__name__])[0].removeprefix("ERROR: ")
-        hint = " The same video is often on Bilibili too." if "douyin" in url.lower() else ""
+        hint = " The same video is often on Bilibili or YouTube too." if "douyin" in url.lower() else ""
         sys.exit(f"failed: {reason}{hint}")
     print(render(info, cues, note))
 

@@ -50,7 +50,7 @@ With an NVIDIA GPU the model is `large-v3-turbo`. Without one, the program uses 
 
 - **YouTube.** Most videos have captions.
 - **Bilibili.** It shows captions only to a signed-in user, so the program transcribes the audio.
-- **Douyin.** It refuses requests without a browser's cookies, so the program fails there. The same video is often on Bilibili too.
+- **Douyin.** It refuses requests without a browser's cookies, so the program fails there. The same video is often on Bilibili or YouTube too.
 - Other sites that yt-dlp reads should work in the same way. I have not tried them.
 
 Speech-to-text gets some names, numbers and model codes wrong. The `Words:` line says which path the words came from, so the reader knows how far to trust them.

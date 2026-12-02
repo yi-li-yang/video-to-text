@@ -1,0 +1,35 @@
+[project]
+name = "video-to-text"
+version = "0.1.0"
+description = "Print what a video says, with timestamps: its captions, or its audio transcribed on this computer."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "yt-dlp",
+    "faster-whisper",
+    # faster-whisper 1.2.1 opens audio with an argument that av 19 removed.
+    "av<19",
+    # The CUDA libraries that faster-whisper needs on an NVIDIA GPU.
+    "nvidia-cublas-cu12; sys_platform != 'darwin'",
+    "nvidia-cudnn-cu12; sys_platform != 'darwin'",
+]
+
+[project.scripts]
+video-to-text = "video_to_text:main"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+# Not every release of the CUDA libraries has a Windows wheel, so resolve to one that does.
+required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+
+[tool.hatch.build.targets.wheel]
+include = ["video_to_text.py"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

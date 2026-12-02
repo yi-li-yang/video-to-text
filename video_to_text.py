@@ -90,7 +90,7 @@ def speech(info):
         os.add_dll_directory(folder)  # Windows finds the pip-installed CUDA libraries only when told
         os.environ["PATH"] = folder + os.pathsep + os.environ["PATH"]
     import ctranslate2
-    from faster_whisper import BatchedInferencePipeline, WhisperModel
+    from faster_whisper import WhisperModel
 
     gpu = ctranslate2.get_cuda_device_count() > 0
     name = "large-v3-turbo" if gpu else "small"
@@ -101,7 +101,9 @@ def speech(info):
         with yt_dlp.YoutubeDL(options) as ydl:
             ydl.download([info["webpage_url"]])
         model = WhisperModel(name, device="cuda" if gpu else "cpu", compute_type="float16" if gpu else "int8")
-        segments, _ = BatchedInferencePipeline(model).transcribe(str(next(Path(folder).iterdir())), batch_size=16)
+        # One stretch after another. The batched pipeline is three times as fast, but it left out up to a
+        # tenth of the speech in tests, and it cut off the end of a video.
+        segments, _ = model.transcribe(str(next(Path(folder).iterdir())), vad_filter=True)
         cues = [(segment.start, " ".join(segment.text.split())) for segment in segments if segment.text.strip()]
     return cues, f"speech-to-text on this computer ({name}); names and numbers may be wrong"
 
